@@ -1,0 +1,13 @@
+{
+  "name": "agy-token-stats",
+  "displayName": "Antigravity Token Stats",
+  "description": "Analyze local Antigravity conversation transcripts: uncached input / cache-read / output tokens, cache hit rate, estimated API cost (USD/CNY), end-to-end latency and TPS per model, day, conversation and call, with an interactive MCP App dashboard.",
+  "version": "0.4.0",
+  "author": "MengYaNanGit",
+  "repository": "https://github.com/MengYaNanGit/agy-token-stats",
+  "suggestedPrompts": [
+    "Show my Antigravity token usage, cache hit rate and estimated API cost for the last 7 days",
+    "Compare latency and TPS across the models I have used",
+    "How many tokens has this conversation consumed so far?"
+  ]
+}

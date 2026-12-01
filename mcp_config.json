@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "stats": {
+      "command": "python",
+      "args": ["-u", "${PLUGIN_ROOT}/server/server.py"]
+    }
+  }
+}
