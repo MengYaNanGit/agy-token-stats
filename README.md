@@ -1,65 +1,67 @@
 # agy-token-stats
 
-Antigravity Token 用量与性能统计插件（MCP App + Skill + CLI）。
+English | [简体中文](README.zh-CN.md)
 
-读取本地对话日志（`~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript_full.jsonl`），统计未缓存输入、缓存命中、输出 token、缓存命中率、估算 API 费用、延迟与 TPS，并提供可随时点开的内置交互式看板。
+A token usage, prompt cache, API cost, and latency analytics plugin for **Google Antigravity** (MCP App + Skill + CLI).
 
-## 功能亮点
+Reads local conversation transcripts (`~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript_full.jsonl`) to analyze uncached input tokens, cache-read tokens, output tokens, cache hit rate, estimated API cost, end-to-end latency, and TPS — with an interactive dashboard built right into Antigravity.
 
-- **交互式看板（MCP App）**：支持从 Antigravity 左侧边栏整页打开，或从右侧辅助面板「+」随时打开；自动适配明暗主题，支持 60 秒自动刷新。
-- **每日用量与单日下钻**：按天堆叠展示缓存命中 / 未缓存输入 / 输出；点击任意一天柱子可展开当天的精确 token 数、估算费用及**当日已用模型明细**（自动过滤未用模型）。
-- **API 费用换算**：内置常用 Gemini / Claude 模型公开参考单价，支持 `$ / ¥` 一键切换，点击顶部「单价」可自定义各模型单价与汇率并持久化。
-- **多维度查看**：按时间范围（全部 / 24h / 7 天 / 30 天）与对话筛选，底部按「模型」「对话」「调用明细」三个标签页查看。
-- **零第三方 Python 依赖**：后台 MCP 服务与统计脚本仅使用 Python 3 标准库；仓库已内置构建好的 `ui/dist/app.html`，克隆即用。
+## Features
 
-## 安装方式
+- **Interactive Dashboard (MCP App)**: Open full-page from the left sidebar or alongside your chat from the right-hand auxiliary pane (`+` menu). Automatically follows Antigravity light/dark host themes with optional 60-second auto-refresh.
+- **Daily Breakdown & Per-Model Drill-Down**: Stacked daily bar chart (cache read / uncached input / output). Click any day's bar to inspect exact token counts, estimated cost, and a **per-model breakdown for that day** (unused models are excluded automatically).
+- **API Cost Estimation**: Built-in public reference pricing for common Gemini and Claude models, instant `USD ($)` / `CNY (¥)` toggle, cache savings estimate, and an in-app pricing editor (`单价`) that persists custom unit rates and exchange rate locally.
+- **Multi-Dimensional Views**: Filter by time window (All / 24h / 7d / 30d) or conversation, and switch across **Models**, **Conversations**, and **Recent Calls** tabs.
+- **Zero Third-Party Python Dependencies**: Both the MCP server and CLI script use Python 3 stdlib only. A pre-built single-file `ui/dist/app.html` is committed so it works out of the box without Node.js.
 
-将本仓库克隆到 Antigravity 的全局插件目录：
+## Installation
+
+Clone this repository into your global Antigravity plugins directory:
 
 ```bash
 git clone https://github.com/MengYaNanGit/agy-token-stats.git ~/.gemini/config/plugins/agy-token-stats
 ```
 
-Windows PowerShell：
+Windows PowerShell:
 
 ```powershell
 git clone https://github.com/MengYaNanGit/agy-token-stats.git "$env:USERPROFILE\.gemini\config\plugins\agy-token-stats"
 ```
 
-> **提示**：`mcp_config.json` 默认调用 `python`。如果你的系统使用 `python3`（如部分 macOS / Linux 环境）或 Windows 上 `python` 指向应用商店占位程序，请将 `mcp_config.json` 中的 `"command"` 改为你本机的 Python 可执行文件路径（如 `"python3"` 或完整路径）。
+> **Note**: `mcp_config.json` invokes `python` by default. If your system uses `python3` (common on macOS/Linux) or if `python` on Windows resolves to the Microsoft Store stub, update `"command"` in `mcp_config.json` to your local Python executable path.
 
-放置后 Antigravity 会自动发现该插件，无需重启（如未生效可在 **Customizations → MCP Servers** 中刷新 `agy-token-stats_stats`）。
+Antigravity discovers the plugin automatically without a restart (if the server doesn't appear immediately, refresh `agy-token-stats_stats` under **Customizations → MCP Servers**).
 
-## 使用方式
+## Usage
 
-- **左侧边栏**：点击 `Plugins → Token 用量统计` 整页打开。
-- **右侧面板**：点开右上角分栏图标 → 点 `+` → 选择 `Token 用量统计`。
-- **对话内**：直接问「看看最近 7 天的 token 用量和费用」或「对比一下各模型速度」。
-- **同步重命名后的对话名称**：由于 MCP 后台受环境隔离限制无法直接访问 `ConversationService`，改名后可在右侧面板的「对话」标签页点击「同步名称」，或在任意对话中发送「同步对话名称」。
+- **Left Sidebar (Full Page)**: Click `Plugins → Token 用量统计`.
+- **Right Auxiliary Pane**: Click the split-pane icon at the top right → `+` → `Token 用量统计`.
+- **In Chat**: Ask things like *"Show my token usage and estimated cost for the last 7 days"* or *"Compare latency and TPS across models"*.
+- **Syncing Renamed Conversation Titles**: Because Antigravity isolates MCP server processes from `ConversationService`, renamed titles are cached separately. After renaming conversations, click **同步名称** in the Conversations tab (when opened in the side pane) or ask the agent in any chat to *"sync conversation titles"*.
 
-### 命令行使用
+### CLI Usage
 
 ```bash
-python skills/token-stats/scripts/token_stats.py                 # 全部对话汇总
-python skills/token-stats/scripts/token_stats.py --days 7        # 最近 7 天
-python skills/token-stats/scripts/token_stats.py -c <conv-id>    # 指定对话前缀
-python skills/token-stats/scripts/token_stats.py --html out.html # 导出静态 HTML
-python skills/token-stats/scripts/token_stats.py --json          # 输出 JSON
+python skills/token-stats/scripts/token_stats.py                 # All conversations
+python skills/token-stats/scripts/token_stats.py --days 7        # Last 7 days
+python skills/token-stats/scripts/token_stats.py -c <conv-id>    # Filter by conversation ID prefix
+python skills/token-stats/scripts/token_stats.py --html out.html # Export standalone HTML report
+python skills/token-stats/scripts/token_stats.py --json          # Output raw JSON
 ```
 
-## 指标口径说明
+## Metric Definitions & Caveats
 
-- **未缓存输入 / 缓存命中 / 输出**：直接读取日志中的 `input_tokens`、`cache_read_tokens`、`output_tokens`。
-- **缓存命中率**：`cache_read / (input + cache_read)`。
-- **API 费用**：按标准公开单价（`$/1M tokens`）估算，不含缓存写入溢价及超长上下文阶梯加价；可在看板顶部「单价」中自定义。
-- **TTFT / 延迟 / TPS**：日志未记录首 token 延迟（TTFT）；延迟按模型调用到其发出的最后一个工具调用开始时间估算（1 秒精度），不含工具调用的最终回复不计入延迟与 TPS；`TPS = output_tokens / latency`（包含首字等待与思考时间，低于纯解码速度）。
+- **Input / Cache Read / Output**: Directly summed from `input_tokens` (uncached prompt), `cache_read_tokens`, and `output_tokens` (includes thinking/reasoning tokens) in local transcripts.
+- **Cache Hit Rate**: `cache_read / (input + cache_read)`.
+- **Estimated API Cost**: Calculated from standard public per-1M-token rates (uncached input / cache read / output). Cache-write surcharges and long-context (`>200K`) pricing tiers are not separately recorded in transcripts. Rates and FX can be customized in the dashboard.
+- **TTFT / Latency / TPS**: Time-to-first-token (TTFT) is not recorded in transcripts. Latency is an end-to-end estimate (1-second resolution) measured from the start of a model call to the start of the last tool step it emitted; final text-only replies have no end timestamp and are excluded from latency/TPS. `TPS = output_tokens / latency`, which includes TTFT and thinking time and therefore underestimates pure decode speed.
 
-## 前端二次开发
+## Developing the UI
 
 ```bash
 cd ui
 npm install
-npm run build   # 打包生成单文件 ui/dist/app.html
+npm run build   # Bundles src/app.ts + src/index.html -> dist/app.html
 ```
 
-重新打开看板即可加载新的 `ui/dist/app.html`。
+Reopen the dashboard view in Antigravity to load the updated `ui/dist/app.html`.
